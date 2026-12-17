@@ -3,36 +3,31 @@
 ## 26.4-1.2.1
 
 ### Added
-
-- Added an Ice & Snow shop catalog group and classified all 28 new Minecraft 26.4 items, including calcite variants, Chiseled Soulshale, Ice Ball, Frostbite spawn egg and the Flurry music disc.
+- Added an Ice & Snow shop catalog group and categorized all 28 new Minecraft 26.4 item types.
 
 ### Changed
-
-- Updated the development Paper API from `26.3.build.178-stable` to `26.4.build.71-alpha`.
-- Updated the plugin version and API declaration for Paper 26.4; Java 25 remains required.
+- Updated the plugin to Paper 26.4 build 71 alpha and API version 26.4; Java 25 remains required.
+- Retained existing storage formats, payment eligibility rules and earlier catalog groups.
+- Updated documentation and workflow tag examples for the 26.4 development release.
 
 ### Fixed
-
-- Prevented partial or overflowing shop purchases and payment collections from changing balances or dropping items before a successful save.
-- Respected inventory and item stack limits during payment capacity checks, and refused purchases that would overflow the earnings counter.
-- Treat item serialization failures as failed atomic saves so existing transaction rollback paths can run.
+- Prevented partial purchases, unchecked delivery overflow and payment collection drops before persistence; improved transaction rollback.
+- Respected inventory and item stack limits and prevented earnings-counter overflow.
+- Handled runtime serialization failures as failed atomic saves so rollback can run.
 
 ### Security
-
-- Prevent new protected chest/jukebox playlist layouts through normal player placement and sign creation, and warn about existing conflicts.
-- Block manual jukebox interactions in protected layouts; automatic swap interception remains blocked pending a cancellable Paper event (issue #52).
-- Block dispenser behaviors targeting protected containers, signs, or immediate chest-attachment and playlist positions.
-- Recheck connected chest halves during automated inventory transfers; preserve existing hopper and dropper permissions while blocking dispenser-initiated transfers to protected storage.
-
-- Revalidate ordinary locked inventories on every click and drag, including missing sessions and newly connected halves.
-- Block unchecked bundle and creative-clone actions in protected stock/mailbox views; prevent direct pickup-slot drops and non-button shop/mailbox menu activation.
+- Added provisional jukebox layout safeguards, manual interaction restrictions and existing-conflict warnings. Automatic playlist interception remains blocked by Paper PR #14577.
+- Blocked dispenser behaviors targeting protected storage, signs and immediate attachment or playlist positions; rechecked connected chest halves during automated transfers without changing ordinary hopper/dropper rules.
+- Revalidated ordinary lock clicks and drags even when viewing sessions or connected-container mappings are stale.
+- Blocked unchecked bundle operations, creative clones, direct mailbox pickup-slot drops and unintended menu activation through non-standard clicks.
 
 ### Testing
+- Expanded inventory, automation, catalog, payment, rollback and 26.3-format persistence regression tests.
+- Confirmed the full automated build and regression suite passed on build 71 alpha through CI #186.
+- Added a live-server upgrade checklist. Actual runtime and native item-codec verification remain outstanding.
 
-- Added a 26.3-format persistence round-trip test covering connected containers, large and legacy shop balances, trust isolation, audit data, and unchanged configuration across repeated reloads.
-- Added atomic-save regression coverage for a simulated item serialization failure and successful recovery; live server and native item-codec validation remain outstanding.
-- Expanded inventory-action regression coverage for keyboard-equivalent clicks, shift-clicks, double-clicks, hotbar/offhand swaps, drops, creative clones, bundle actions, drags, stale views, and permission changes.
-- Reviewed Paper 26.4 API compatibility; the patched source build and existing regression suite pass on build 71 alpha without required API replacements.
+### Release status
+- Development only. Stable release requires the stable Paper 26.4 API and resolution of outstanding security and compatibility checks.
 
 ## 26.3-1.2.0
 

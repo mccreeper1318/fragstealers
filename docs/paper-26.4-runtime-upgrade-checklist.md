@@ -6,7 +6,7 @@ The released baseline is [26.3-1.2.0](https://github.com/mccreeper1318/fragsteal
 
 The new 26.3-format fixture exercises actual YAML manager load/save/reload with two connected halves for each protection type, a 26.3 Poplar sale material, a plain boat currency, a balance above the 32-bit integer range, a preserved unsupported legacy tipped-arrow balance, per-protection trust isolation, audit records and the actual released config keys. It uses fresh manager instances across three passes. The existing 26.2 fixture remains enabled. A separate AtomicYaml test simulates a runtime serialization error after writing a temporary file, verifies the previous file is intact and the temporary file is cleaned up, and verifies a subsequent successful save.
 
-Prior CI #185 passed on the #56 commit against Paper 26.4 build 71 alpha. The new tests require CI validation. These headless checks do not serialize native Minecraft items or load a real server/world. They do not establish actual live compatibility.
+CI #186 passed the full build and automated regression suite, including the new upgrade and atomic-save tests, against Paper 26.4 build 71 alpha at commit `135ce988a6f1b73fb6a8c5d198092bfa40c54ed6`. These headless checks do not serialize native Minecraft items or load a real server/world. They do not establish actual live compatibility.
 
 ## Live-server checklist
 

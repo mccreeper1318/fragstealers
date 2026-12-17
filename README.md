@@ -1,22 +1,24 @@
-# FragStealers 26.3-1.2.0
+# FragStealers 26.4-1.2.1
 
 FragStealers is a Paper plugin for protecting player storage, operating secure container shops, sending items through virtual mailboxes, sharing controlled access with trusted players, and giving administrators a logged recovery tool.
 
 ## Requirements
 
-- Paper 26.3
+- Paper 26.4 (development/prerelease testing only)
 - Java 25
 
-FragStealers `26.3-1.2.0` is built and validated against the pinned Paper API baseline `paper-api:26.3.build.178-stable`.
+The current development build targets `paper-api:26.4.build.71-alpha`. Automated build and regression checks have passed; live Paper 26.4 verification is still outstanding. This is not a stable release or a claim of complete 26.4 compatibility. For the previous stable release, see [26.3-1.2.0](https://github.com/mccreeper1318/fragstealers/tree/26.3-1.2.0).
+
+**Important:** Automatic jukebox playlist swaps in existing or externally created protected chest layouts cannot yet be reliably intercepted. Remove or relocate jukeboxes below protected chests before upgrading. Stable publication requires the stable Paper 26.4 API and resolution of outstanding protection and compatibility checks.
 
 ## Installation
 
 1. Stop the server.
-2. Place `FragStealers-26.3-1.2.0.jar` in the server's `plugins` folder.
+2. Replace the previous FragStealers JAR with the appropriate 26.4 development or prerelease JAR, such as `FragStealers-26.4-1.2.1-beta.1.jar`, in the server's `plugins` folder. The filename is an example, not an announcement that this prerelease has been published.
 3. Start the server.
 4. Review `plugins/FragStealers/config.yml`.
 
-When updating from the latest 26.2 release, keep the existing `plugins/FragStealers/` data directory. FragStealers `26.3-1.2.0` keeps the existing lock, shop, mailbox, trust, audit, and configuration persistence formats, so no manual data migration is required. Back up the plugin data directory and worlds before upgrading as normal server maintenance.
+When upgrading from `26.3-1.2.0`, stop the server and back up worlds, player data, server and plugin configuration, the previous JARs, and the complete `plugins/FragStealers/` directory. Keep the existing plugin data directory when installing the new version. No automatic storage-format migration is introduced. If rollback is necessary, restore the full pre-upgrade backup rather than downgrading an upgraded Minecraft world. See the [runtime and upgrade checklist](docs/paper-26.4-runtime-upgrade-checklist.md).
 
 ## Supported containers
 
@@ -48,7 +50,7 @@ The owner can open the container and remove the protection sign. Trusted players
 
 The protected container cannot be broken until its protection sign is removed.
 
-When a new lock is created, existing viewers of the backing inventory are closed so they must pass the new authorization rules before interacting again. Active protected inventory sessions also recheck authorization so revoked trust or loss of Master Key authorization cannot leave a stale authorized view open.
+When a new lock is created, existing viewers of the backing inventory are closed so they must pass the new authorization rules before interacting again. Every click and drag in an ordinary locked inventory rechecks the current lock, including a newly connected chest half. Non-owners need a matching authorized viewing session; missing or stale sessions are denied. Owners retain normal access.
 
 ### Creating a lock for another player
 
@@ -72,7 +74,14 @@ hopper-put-item: true
 
 - `hopper-take-item` controls extraction by hoppers and hopper minecarts.
 - `hopper-put-item` controls insertion by hoppers and hopper minecarts.
-- Shops and mailboxes always block hopper access.
+- Ordinary dropper inventory transfers retain the corresponding ordinary-lock transfer rules.
+- Shops and mailboxes block automated inventory transfers when the required Paper events are delivered.
+
+### Dispensers and jukeboxes
+
+Dispenser activations aimed at protected containers, protected signs, or immediate chest-attachment and below-chest playlist positions are blocked. Dispenser-initiated inventory transfers touching protected storage are also denied. This is intentionally conservative for those immediate positions; unrelated automation remains available. Hopper settings are unchanged and do not authorize dispenser transformations. Keep Paper inventory-move events enabled. Custom plugins or commands that bypass the supported events are not covered.
+
+Creating protection on a chest above a jukebox, or placing a jukebox or chest attachment that would create a protected playlist layout, is blocked in normal player placement. Manual jukebox interactions in existing conflicts are blocked and warnings identify unsafe layouts during startup and chunk loading. Automatic playlist swaps in pre-existing or externally created layouts remain an upstream limitation; see [issue #52](https://github.com/mccreeper1318/fragstealers/issues/52) and [Paper PR #14577](https://github.com/PaperMC/Paper/pull/14577). Unprotected playlists remain available. Remove or relocate existing jukeboxes below protected chests before use.
 
 ## Trusted player access
 
@@ -124,7 +133,7 @@ The physical shop inventory is protected independently from the sign/menu path. 
 
 Shop setup uses organized inventory menus instead of text or anvil search. Choose a main category, then a subcategory, then the exact item. Large subcategories use Previous and Next page controls, and Back buttons return to the previous level without cancelling setup.
 
-Paper 26.3 materials are included in the catalog, including the Poplar wood family, red shrubs, shelf mushrooms, straw beds, cushions, concrete and wool slab/stair variants, and explorer-map variants. New materials are placed into the existing categories where appropriate, with dedicated Poplar and Camping & Comfort groups where needed.
+The catalog includes all 28 new Minecraft 26.4 item types identified in the Material and item registries. The new **Ice & Snow** subcategory contains packed-ice and snow brick variants, brittle ice, ice crystals, icicles, and existing ice/snow blocks. Calcite variants, polished calcite bricks, Chiseled Soulshale, Ice Ball, Frostbite spawn eggs, and the Flurry music disc are assigned to appropriate groups. Earlier 26.3 items and groups, including Poplar and Camping & Comfort, are retained. Runtime item eligibility and stack limits still apply.
 
 Main categories are:
 
@@ -143,15 +152,15 @@ Main categories are:
 - Storage & Utility
 - Miscellaneous
 
-All materials allowed by the shop catalog remain reachable through these categories and subcategories.
+The catalog grouping and page traversal are covered by automated tests. Live menu verification remains outstanding. Use ordinary left/right clicks to activate shop and mailbox menu buttons. Other click types are cancelled without triggering menu actions. Bundle operations targeting physical shop stock, unknown inventory actions and creative cloning of stock are blocked.
 
 ### Payments
 
 Payment selection is restricted to safe catalog materials. Master Keys and internal or otherwise unsafe items are excluded from valid shop payment choices.
 
-Specialized Paper 26.3 explorer-map variants can be sold as shop stock but are intentionally excluded from payment selection because their state cannot be safely represented as material-and-count currency.
+Payment currency is stored as a material and count, not as individual item stacks. A payment must match a freshly constructed default item of the configured material, including its effective components. Unmodified boats and minecarts remain eligible; modified payment items are rejected. Specialized maps, freezing potions and tipped arrows, and other unsafe stateful items cannot be used as currency, although eligible items can still be sold as stock. Legacy unsupported balances are preserved rather than silently reconstructed or converted; contact an administrator to resolve them safely.
 
-When a purchase succeeds, FragStealers preserves the exact withdrawn payment item stacks, including their item metadata, when storing payments for later collection. Payment storage and related shop mutations are persisted transactionally so a failed YAML write does not leave only part of the transaction applied.
+Purchases preserve the exact sale stock item stacks and require complete payment removal and successful delivery. Purchase and collection capacity checks respect item and inventory stack limits, and a balance cannot overflow the stored earnings counter. If insertion or saving fails, the affected inventory and balance are restored. Payment collection does not drop overflow items before saving; free inventory space and try again.
 
 ### Shop signs
 
@@ -205,7 +214,7 @@ The mailbox is stored under the target player's UUID as though that player creat
 - Master Keys and internal menu items cannot be mailed.
 - The owner receives **You've Got Mail!** after a successful online deposit and once after joining while mail remains waiting.
 
-Access-level trusted players can collect mail but cannot insert or rearrange items through pickup mode. Manage-level trusted players receive full mailbox-content controls.
+Access-level trusted players can collect mail but cannot insert or rearrange items through pickup mode. Manage-level trusted players receive broader mailbox-content controls. Creative cloning, direct pickup-slot drops, and unknown actions are blocked. Bundle actions are blocked during pickup (including in the player's inventory) and on deposit-view slots to protect pending transactions. Close the pickup view to finish saving before using bundles or dropping collected mail.
 
 Mailbox backing containers are not a supported direct interface. Direct physical open attempts are cancelled, and unexpected physical click/drag views fail closed. Existing backing-container viewers are closed when a mailbox is created, and a newly attached double-chest half is immediately treated as part of the protected mailbox instead of waiting for a deferred refresh.
 
@@ -278,11 +287,11 @@ Do not edit data files while the server is running. FragStealers uses atomic YAM
 
 Player-facing protection, trust, shop, and mailbox mutations that require persistence are guarded so failed durable writes can roll back the associated in-memory or inventory change instead of silently leaving memory and disk out of sync. Container-refresh persistence also restores the prior mapping when a save fails.
 
-### Upgrading from 26.2
+### Upgrading from 26.3
 
-The 26.3 release does not introduce a new persistence schema. Existing 26.2-format lock records, shops and stored earnings, mailbox registrations and contents, trusted-player mappings, audit entries, and configuration remain in their existing files.
+The 26.4 development update retains the existing YAML storage formats. Automated load/save/reload tests cover 26.3-format locks and connected container mappings, shop configurations and large or unsupported legacy balances, mailbox registrations, per-protection trust, audit history, and unchanged configuration. Existing 26.2-format regression tests remain enabled. Native item serialization and live world upgrades still require verification; do not treat the headless tests as a guarantee that every existing item or world will upgrade successfully.
 
-The upgrade path was covered by automated 26.2-format load/save/reload regression testing and live Paper 26.3 runtime testing. Existing protections and shops do not need to be recreated solely because the server is upgraded to Paper 26.3 and FragStealers `26.3-1.2.0`.
+Atomic saves also handle runtime serialization failures so rollback can run without replacing the previous saved file. Back up before upgrading and follow the [live verification checklist](docs/paper-26.4-runtime-upgrade-checklist.md).
 
 ## Administrative audit log
 
@@ -297,29 +306,27 @@ The upgrade path was covered by automated 26.2-format load/save/reload regressio
 
 Audit entries older than 30 days are purged automatically.
 
-## Paper 26.3 compatibility
+## Paper 26.4 compatibility
 
-FragStealers `26.3-1.2.0` updates the plugin for Paper 26.3 while preserving existing behavior and data formats.
+FragStealers `26.4-1.2.1` is under development for Paper 26.4. Highlights:
 
-Notable compatibility work includes:
+- Reviewed Paper API compatibility and retained strict removed-API compiler checks.
+- Added provisional jukebox layout protection and dispenser/automation safeguards.
+- Expanded the catalog for all 28 new items and reviewed component-sensitive payment eligibility.
+- Improved shop transaction rollback, stack limits, and serialization-failure recovery.
+- Strengthened lock/session authorization and stock/mailbox inventory input checks.
+- Expanded regression and upgrade persistence testing without a storage-format migration.
 
-- Replacing Paper's removed `InventoryAction.HOTBAR_MOVE_AND_READD` handling with `HOTBAR_SWAP` for protected shop and mailbox interactions.
-- Auditing and classifying new Paper/Minecraft 26.3 materials in the shop catalog.
-- Keeping stateful explorer-map variants out of shop payment selection.
-- Compiling with `-Xlint:removal -Werror` so APIs marked for removal fail CI instead of remaining unnoticed.
-- Regression testing locks, shops, mailboxes, trust changes, Master Key changes, hopper restrictions, stale inventory views, double-chest behavior, persistence recovery, and backing-inventory protections.
-- Completing live Paper 26.3 runtime and 26.2-upgrade compatibility testing without an observed authorization bypass, duplication, item-loss, or persistence regression.
+Automated checks passed through [CI #186](https://github.com/mccreeper1318/fragstealers/actions/runs/50071140123), including the 26.3-format upgrade fixture. Actual keyboard controls, native item serialization, server event delivery, and live upgrade behavior still require verification. Automatic jukebox swap protection remains blocked by the missing upstream event. Review the [changelog](CHANGELOG.md) and [runtime checklist](docs/paper-26.4-runtime-upgrade-checklist.md) for details.
 
 ## Build, test, and release verification
 
-FragStealers `26.3-1.2.0` is built with Java 25 against `paper-api:26.3.build.178-stable`.
+FragStealers `26.4-1.2.1` currently builds with Java 25 against `paper-api:26.4.build.71-alpha`. Paper dependency updates remain manually pinned. Run `./gradlew clean build` to compile the patched sources and run the regression suite.
 
-The Gradle build runs automated behavioral regression tests for protection and inventory authorization as well as persistence-failure and upgrade compatibility coverage. GitHub Actions validates pull requests and pushes to `main`, `dev`, `agent/**`, and `dev/**`, with manual build dispatch also supported.
+GitHub Actions validates pull requests and pushes to `main`, `dev`, `agent/**`, and `dev/**`, with manual build dispatch also supported. The `26.4-beta-dev` branch is validated through its open pull request.
 
-Automatic prerelease publishing remains restricted to the authorized `agent/**` commit-marker flow. The workflow accepts prerelease versions such as `26.3-1.2.0-beta.1` and `26.3-1.2.0-rc.1` while retaining older release-line formats for historical rebuilds.
+The automatic development prerelease upload flow is restricted to `agent/**` pushes containing an authorized commit marker for an existing GitHub prerelease. Published GitHub releases or manual dispatch can also trigger the release-package workflow. The workflows accept tags such as `26.4-1.2.1-beta.1` and `26.4-1.2.1-rc.1`, retaining older supported tag formats.
 
-Release packaging verifies the expected JAR filename, required `plugin.yml` and `config.yml` resources, and the embedded plugin version before upload. Release builds also generate a SHA-256 checksum. The stable artifact name for this release is:
+Packaging checks the JAR filename, required `plugin.yml` and `config.yml`, and embedded plugin version, then produces a SHA-256 checksum. The ordinary development artifact is `FragStealers-26.4-1.2.1.jar`; tagged prerelease artifacts include the prerelease suffix. An unsuffixed development filename is not evidence of stable release status.
 
-```text
-FragStealers-26.3-1.2.0.jar
-```
+**Stable release requirement:** Do not publish stable `26.4-1.2.1` until the stable Paper 26.4 API is available and pinned, all required security blockers are resolved, and final validation is complete. The release gate is tracked in [issue #59](https://github.com/mccreeper1318/fragstealers/issues/59).
