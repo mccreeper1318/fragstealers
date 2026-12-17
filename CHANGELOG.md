@@ -2,14 +2,32 @@
 
 ## 26.4-1.2.1
 
-### Changed
+### Added
+- Added an Ice & Snow shop catalog group and categorized all 28 new Minecraft 26.4 item types.
 
-- Updated the development Paper API from `26.3.build.178-stable` to `26.4.build.71-alpha`.
-- Updated the plugin version and API declaration for Paper 26.4; Java 25 remains required.
+### Changed
+- Updated the plugin to Paper 26.4 build 71 alpha and API version 26.4; Java 25 remains required.
+- Retained existing storage formats, payment eligibility rules and earlier catalog groups.
+- Updated documentation and workflow tag examples for the 26.4 development release.
+
+### Fixed
+- Prevented partial purchases, unchecked delivery overflow and payment collection drops before persistence; improved transaction rollback.
+- Respected inventory and item stack limits and prevented earnings-counter overflow.
+- Handled runtime serialization failures as failed atomic saves so rollback can run.
+
+### Security
+- Added provisional jukebox layout safeguards, manual interaction restrictions and existing-conflict warnings. Automatic playlist interception remains blocked by Paper PR #14577.
+- Blocked dispenser behaviors targeting protected storage, signs and immediate attachment or playlist positions; rechecked connected chest halves during automated transfers without changing ordinary hopper/dropper rules.
+- Revalidated ordinary lock clicks and drags even when viewing sessions or connected-container mappings are stale.
+- Blocked unchecked bundle operations, creative clones, direct mailbox pickup-slot drops and unintended menu activation through non-standard clicks.
 
 ### Testing
+- Expanded inventory, automation, catalog, payment, rollback and 26.3-format persistence regression tests.
+- Confirmed the full automated build and regression suite passed on build 71 alpha through CI #186.
+- Added a live-server upgrade checklist. Actual runtime and native item-codec verification remain outstanding.
 
-- Reviewed Paper 26.4 API compatibility; the patched source build and existing regression suite pass on build 71 alpha without required API replacements.
+### Release status
+- Development only. Stable release requires the stable Paper 26.4 API and resolution of outstanding security and compatibility checks.
 
 ## 26.3-1.2.0
 

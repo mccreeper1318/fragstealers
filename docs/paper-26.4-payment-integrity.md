@@ -1,0 +1,17 @@
+# Paper 26.4 payment and item integrity audit (#55)
+
+## Component compatibility
+
+The [Minecraft 26.4 release notes](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-4) describe data-driven dispense behavior, default entity data on boats/minecarts, and freezing potions/arrows. The existing plain-payment comparison uses ItemStack.isSimilar against a freshly constructed stack of the configured material. [Paper CraftItemStack source](https://github.com/PaperMC/Paper/blob/main/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemStack.java) delegates this comparison to vanilla same-item/same-components equality (amount excluded). This checks the full effective component set, not just Bukkit ItemMeta. Default components on ordinary boats, minecarts and new items are therefore not by themselves grounds to ban those materials. Modified components are not eligible as plain payment. A server-provided default changed by an external datapack is a distinct compatibility concern.
+
+The existing payment-picker, purchase and removal guards still reject inherently stateful currencies including potions (including freezing), tipped arrows, filled/specialized maps, entity buckets, enchanted/written books, fireworks and other previously excluded materials. Sale items remain exact cloned stacks, including metadata. The new catalog test seam exercises the same material policy without a server registry. Existing legacy material/count balances remain unchanged; unsupported balances are not reconstructed, erased or automatically returned during shop removal. No migration of known material names is needed based on #54's registry comparison.
+
+## Transaction corrections
+
+Purchase capacity previously simulated only an item's stack limit, not the actual inventory limit. Purchase insertion ignored returned overflow. Payment collection used a give-or-drop helper before persisting its reduced balance, so rollback could leave externally dropped items behind. The updated paths enforce both stack limits, require full payment removal, check actual insertion results, restore inventory snapshots on failure, and do not drop items during collection. Refuse new purchases when the stored long counter cannot represent the full new balance. Existing shop-removal return behavior is intentionally unchanged (its persisted removal precedes returning items).
+
+Mailboxes continue using exact ItemStacks and Bukkit YAML serialization. Paper's modern serialization delegates to the item codec, including component data. No conversion to material/count or new storage format is introduced. AtomicYaml now also handles runtime serialization errors, returning false so caller rollback can run and leaving the original saved file intact.
+
+## Validation limits
+
+Headless tests exercise eligibility, simulated component-sensitive comparisons, actual insertion overflow and rollback, stack limits, and legacy unsupported balances; they do not prove the native server component codec. On the live 26.4 server verify default and custom boats/minecarts, modified dispense behavior and entity data, freezing variants, custom stack sizes, exact metadata on sale and mailbox items, upgrade/restart, full inventory and save failures. A custom default-component change across datapack reloads or versions may change the meaning of preexisting material/count balances; such a migration must not be silently inferred from the old format. Preserve backups and resolve any identified incompatibility before stable release.

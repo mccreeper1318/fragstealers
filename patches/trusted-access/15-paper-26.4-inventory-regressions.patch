@@ -1,0 +1,93 @@
+--- fsbase/FragStealers/src/main/java/me/pinnacle/fragstealers/shop/ShopListener.java
++++ fswork/FragStealers/src/main/java/me/pinnacle/fragstealers/shop/ShopListener.java
+@@ -65,1 +65,3 @@
+-            handleMenuClick(event, player, holder, top);
++            if (event.getClick() == ClickType.LEFT || event.getClick() == ClickType.RIGHT) {
++                handleMenuClick(event, player, holder, top);
++            }
+@@ -409,3 +411,11 @@
+-        ItemStack current = event.getCurrentItem();
+-
+-        if (session.mode() == StockMode.RESTOCK_ONLY && removesStock(event, clickedTop, current)) {
++        ItemStack current = event.getCurrentItem();
++
++        // Bundle actions can move contents without the usual cursor/type checks.
++        if (event.getAction() == InventoryAction.UNKNOWN
++            || (clickedTop && (event.getAction().name().contains("BUNDLE")
++                || event.getAction() == InventoryAction.CLONE_STACK))) {
++            event.setCancelled(true);
++            return;
++        }
++
++        if (session.mode() == StockMode.RESTOCK_ONLY && removesStock(event, clickedTop, current)) {
+--- fsbase/FragStealers/src/main/java/me/pinnacle/fragstealers/mail/MailboxListener.java
++++ fswork/FragStealers/src/main/java/me/pinnacle/fragstealers/mail/MailboxListener.java
+@@ -66,1 +66,3 @@
+-            handleMain(event, player, holder, top);
++            if (event.getClick() == ClickType.LEFT || event.getClick() == ClickType.RIGHT) {
++                handleMain(event, player, holder, top);
++            }
+@@ -69,2 +71,15 @@
+-        if (holder.type() == MailboxMenuType.DEPOSIT) {
+-            enforceDeposit(event, player, holder, top);
++        // A pickup item hidden inside a bundle cannot be recovered by the
++        // existing transaction-token rollback. Block bundle operations in
++        // both inventories for the lifetime of the pickup view.
++        boolean topSlot = event.getRawSlot() >= 0 && event.getRawSlot() < top.getSize();
++        InventoryAction action = event.getAction();
++        if (action == InventoryAction.UNKNOWN
++            || (action.name().contains("BUNDLE") && (topSlot || holder.type() == MailboxMenuType.PICKUP))
++            || (topSlot && action == InventoryAction.CLONE_STACK)
++            || (holder.type() == MailboxMenuType.PICKUP && topSlot
++                && (action == InventoryAction.DROP_ALL_SLOT || action == InventoryAction.DROP_ONE_SLOT))) {
++            event.setCancelled(true);
++            return;
++        }
++        if (holder.type() == MailboxMenuType.DEPOSIT) {
++            enforceDeposit(event, player, holder, top);
+--- fsbase/FragStealers/src/main/java/me/pinnacle/fragstealers/ProtectionListener.java
++++ fswork/FragStealers/src/main/java/me/pinnacle/fragstealers/ProtectionListener.java
+@@ -189,7 +189,7 @@
+-        if (session == null) return;
+-        ChestLock lock = lockForInventory(event.getView().getTopInventory());
+-        if (lock == null || !lock.signKey().equals(session.signKey())) {
+-            lockViews.remove(player.getUniqueId());
+-            return;
+-        }
+-        if (!lockSessionAuthorized(player, lock, session)) {
++        ChestLock lock = lockForInventory(event.getView().getTopInventory());
++        if (lock == null || lock.isOwner(player.getUniqueId())) {
++            lockViews.remove(player.getUniqueId());
++            return;
++        }
++        if (session == null || !lock.signKey().equals(session.signKey())
++            || !lockSessionAuthorized(player, lock, session)) {
+@@ -213,7 +213,7 @@
+-        if (session == null) return;
+-        ChestLock lock = lockForInventory(event.getView().getTopInventory());
+-        if (lock == null || !lock.signKey().equals(session.signKey())) {
+-            lockViews.remove(player.getUniqueId());
+-            return;
+-        }
+-        if (!lockSessionAuthorized(player, lock, session)) {
++        ChestLock lock = lockForInventory(event.getView().getTopInventory());
++        if (lock == null || lock.isOwner(player.getUniqueId())) {
++            lockViews.remove(player.getUniqueId());
++            return;
++        }
++        if (session == null || !lock.signKey().equals(session.signKey())
++            || !lockSessionAuthorized(player, lock, session)) {
+@@ -598,4 +598,9 @@
+-            if (lock != null) return lock;
+-        }
+-        return null;
+-    }
++            if (lock != null) return lock;
++            // Check the live second half even before the saved mapping refreshes.
++            for (Block connected : plugin.resolver().connectedBlocks(block)) {
++                lock = plugin.locks().byContainer(connected).orElse(null);
++                if (lock != null) return lock;
++            }
++        }
++        return null;
++    }

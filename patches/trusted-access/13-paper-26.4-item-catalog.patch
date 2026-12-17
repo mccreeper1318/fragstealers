@@ -1,0 +1,71 @@
+--- fsbase/FragStealers/src/main/java/me/pinnacle/fragstealers/shop/ItemCatalog.java
++++ fswork/FragStealers/src/main/java/me/pinnacle/fragstealers/shop/ItemCatalog.java
+@@ -13,1 +13,2 @@
+-import java.util.Set;
++import java.util.Set;
++import java.util.function.Predicate;
+@@ -88,1 +89,5 @@
+-        if (material == null || !material.isItem() || material.isAir()) {
++        return isAllowed(material, Material::isItem, Material::isAir);
++    }
++
++    static boolean isAllowed(Material material, Predicate<Material> item, Predicate<Material> air) {
++        if (material == null || !item.test(material) || air.test(material)) {
+@@ -135,1 +140,5 @@
+-    private static List<Material> build() {
++    private static List<Material> build() {
++        return build(ItemCatalog::isAllowed);
++    }
++
++    static List<Material> build(Predicate<Material> allowed) {
+@@ -138,1 +147,1 @@
+-            if (isAllowed(material)) {
++            if (allowed.test(material)) {
+@@ -146,1 +155,5 @@
+-    private static Map<Group, List<Material>> buildGroups() {
++    private static Map<Group, List<Material>> buildGroups() {
++        return buildGroups(CatalogData.ITEMS, Material::isEdible);
++    }
++
++    static Map<Group, List<Material>> buildGroups(List<Material> materials, Predicate<Material> edible) {
+@@ -151,2 +164,2 @@
+-        for (Material material : CatalogData.ITEMS) {
+-            grouped.get(classify(material)).add(material);
++        for (Material material : materials) {
++            grouped.get(classify(material, edible)).add(material);
+@@ -161,1 +174,5 @@
+-    private static Map<Category, List<Group>> buildCategories() {
++    private static Map<Category, List<Group>> buildCategories() {
++        return buildCategories(CatalogData.ITEMS_BY_GROUP);
++    }
++
++    static Map<Category, List<Group>> buildCategories(Map<Group, List<Material>> itemsByGroup) {
+@@ -166,1 +183,1 @@
+-                if (group.category() == category && !items(group).isEmpty()) {
++                if (group.category() == category && !itemsByGroup.getOrDefault(group, List.of()).isEmpty()) {
+@@ -180,3 +197,18 @@
+-        String name = material.name();
+-
+-        if (name.equals("FISHING_ROD") || hasAny(name, "COD", "SALMON", "PUFFERFISH", "TROPICAL_FISH")) {
++        String name = material.name();
++
++        // Specific Deep Freeze families precede the generic brick, stone, and item rules.
++        if (name.equals("ICE_BALL")) return Group.HOSTILE_DROPS;
++        if (name.equals("MUSIC_DISC_FLURRY")) return Group.MUSIC_COLLECTIBLES;
++        if (name.equals("FROSTBITE_SPAWN_EGG")) return Group.ANIMAL_PRODUCTS;
++        if (name.startsWith("POLISHED_CALCITE_BRICK")) return Group.BRICKS_MASONRY;
++        if (name.equals("CALCITE") || name.startsWith("CALCITE_")
++            || name.equals("POLISHED_CALCITE") || name.startsWith("POLISHED_CALCITE_")
++            || name.equals("CHISELED_SOULSHALE")) return Group.STONE_DEEPSLATE;
++        if (name.equals("ICE") || name.equals("BLUE_ICE") || name.equals("FROSTED_ICE")
++            || name.equals("PACKED_ICE") || name.equals("CHISELED_PACKED_ICE")
++            || name.startsWith("PACKED_ICE_BRICK") || name.equals("BRITTLE_ICE")
++            || name.equals("ICE_CRYSTAL") || name.equals("ICICLE")
++            || name.equals("SNOW") || name.equals("SNOW_BLOCK") || name.equals("POWDER_SNOW")
++            || name.startsWith("SNOW_BRICK")) return Group.ICE_SNOW;
++
++        if (name.equals("FISHING_ROD") || hasAny(name, "COD", "SALMON", "PUFFERFISH", "TROPICAL_FISH")) {
+@@ -410,1 +442,2 @@
+-        OTHER_BUILDING(Category.BUILDING_BLOCKS, "Other Building Blocks", Material.COBBLESTONE),
++        ICE_SNOW(Category.BUILDING_BLOCKS, "Ice & Snow", Material.PACKED_ICE),
++        OTHER_BUILDING(Category.BUILDING_BLOCKS, "Other Building Blocks", Material.COBBLESTONE),
