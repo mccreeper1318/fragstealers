@@ -68,7 +68,8 @@ class JukeboxProtectionListenerTest {
     void leavesNormalProtectionAndBarrelsAlone() {
         Block sign = block(Material.OAK_WALL_SIGN);
         Block barrel = block(Material.BARREL);
-        when(barrel.getRelative(BlockFace.DOWN)).thenReturn(block(Material.JUKEBOX));
+        Block jukebox = block(Material.JUKEBOX);
+        when(barrel.getRelative(BlockFace.DOWN)).thenReturn(jukebox);
         when(resolver.findAttachedContainer(sign)).thenReturn(Optional.of(barrel));
         when(resolver.connectedBlocks(barrel)).thenReturn(Set.of(barrel));
         SignChangeEvent event = signEvent(sign, "[fs]");
@@ -175,7 +176,8 @@ class JukeboxProtectionListenerTest {
 
     private Block chestAboveJukebox(Material type) {
         Block chest = block(type);
-        when(chest.getRelative(BlockFace.DOWN)).thenReturn(block(Material.JUKEBOX));
+        Block jukebox = block(Material.JUKEBOX);
+        when(chest.getRelative(BlockFace.DOWN)).thenReturn(jukebox);
         return chest;
     }
 
