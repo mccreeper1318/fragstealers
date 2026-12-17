@@ -29,6 +29,8 @@
 
 ### Testing
 
+- Added a 26.3-format persistence round-trip test covering connected containers, large and legacy shop balances, trust isolation, audit data, and unchanged configuration across repeated reloads.
+- Added atomic-save regression coverage for a simulated item serialization failure and successful recovery; live server and native item-codec validation remain outstanding.
 - Expanded inventory-action regression coverage for keyboard-equivalent clicks, shift-clicks, double-clicks, hotbar/offhand swaps, drops, creative clones, bundle actions, drags, stale views, and permission changes.
 - Reviewed Paper 26.4 API compatibility; the patched source build and existing regression suite pass on build 71 alpha without required API replacements.
 
