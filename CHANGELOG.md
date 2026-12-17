@@ -1,5 +1,12 @@
 # FragStealers Changelog
 
+## 26.4-1.2.1
+
+### Changed
+
+- Updated the development Paper API from `26.3.build.178-stable` to `26.4.build.71-alpha`.
+- Updated the plugin version and API declaration for Paper 26.4; Java 25 remains required.
+
 ## 26.3-1.2.0
 
 ### Added
