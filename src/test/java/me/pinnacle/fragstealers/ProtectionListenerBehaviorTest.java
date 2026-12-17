@@ -13,6 +13,7 @@ import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.SignChangeEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.inventory.Inventory;
@@ -245,6 +246,71 @@ class ProtectionListenerBehaviorTest {
 
         verify(event).setCancelled(true);
         verify(resolver, never()).inventoryTouches(any(), any());
+    }
+
+    @Test
+    void lockClickAndDragWithoutSessionFailClosedEvenOnSecondAttempt() {
+        Player player = mock(Player.class);
+        Inventory top = mock(Inventory.class);
+        InventoryView view = mock(InventoryView.class);
+        Block container = mock(Block.class);
+        ChestLock lock = lock();
+        when(player.getUniqueId()).thenReturn(VIEWER);
+        when(view.getTopInventory()).thenReturn(top);
+        when(resolver.inventoryBlocks(top)).thenReturn(Set.of(container));
+        when(locks.byContainer(container)).thenReturn(Optional.of(lock));
+        InventoryClickEvent click = mock(InventoryClickEvent.class);
+        when(click.getWhoClicked()).thenReturn(player);
+        when(click.getView()).thenReturn(view);
+        listener.onLockInventoryClick(click);
+        verify(click).setCancelled(true);
+        InventoryDragEvent drag = mock(InventoryDragEvent.class);
+        when(drag.getWhoClicked()).thenReturn(player);
+        when(drag.getView()).thenReturn(view);
+        listener.onLockInventoryDrag(drag);
+        verify(drag).setCancelled(true);
+        verify(player, org.mockito.Mockito.times(2)).closeInventory();
+    }
+
+    @Test
+    void ownerDoesNotNeedASeparateLockSession() {
+        Player player = mock(Player.class);
+        Inventory top = mock(Inventory.class);
+        InventoryView view = mock(InventoryView.class);
+        Block container = mock(Block.class);
+        ChestLock lock = lock();
+        when(player.getUniqueId()).thenReturn(OWNER);
+        when(view.getTopInventory()).thenReturn(top);
+        when(resolver.inventoryBlocks(top)).thenReturn(Set.of(container));
+        when(locks.byContainer(container)).thenReturn(Optional.of(lock));
+        InventoryClickEvent click = mock(InventoryClickEvent.class);
+        when(click.getWhoClicked()).thenReturn(player);
+        when(click.getView()).thenReturn(view);
+        listener.onLockInventoryClick(click);
+        verify(click, never()).setCancelled(true);
+        verify(player, never()).closeInventory();
+    }
+
+    @Test
+    void newlyConnectedLockHalfCannotBypassAuthorizationBeforeMappingRefresh() {
+        Player player = mock(Player.class);
+        Inventory top = mock(Inventory.class);
+        InventoryView view = mock(InventoryView.class);
+        Block newHalf = mock(Block.class);
+        Block registered = mock(Block.class);
+        ChestLock lock = lock();
+        when(player.getUniqueId()).thenReturn(VIEWER);
+        when(view.getTopInventory()).thenReturn(top);
+        when(resolver.inventoryBlocks(top)).thenReturn(Set.of(newHalf));
+        when(resolver.connectedBlocks(newHalf)).thenReturn(Set.of(newHalf, registered));
+        when(locks.byContainer(newHalf)).thenReturn(Optional.empty());
+        when(locks.byContainer(registered)).thenReturn(Optional.of(lock));
+        InventoryClickEvent click = mock(InventoryClickEvent.class);
+        when(click.getWhoClicked()).thenReturn(player);
+        when(click.getView()).thenReturn(view);
+        listener.onLockInventoryClick(click);
+        verify(click).setCancelled(true);
+        verify(player).closeInventory();
     }
 
     private void assertCreatingMailboxClosesExistingViewers(boolean doubleChest) {

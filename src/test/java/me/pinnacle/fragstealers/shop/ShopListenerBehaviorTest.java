@@ -21,6 +21,8 @@ import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitTask;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.Set;
 import java.util.UUID;
@@ -230,6 +232,73 @@ class ShopListenerBehaviorTest {
         verify(player).closeInventory();
     }
 
+    @ParameterizedTest
+    @EnumSource(value = InventoryAction.class, names = {"PICKUP_ALL", "PICKUP_HALF", "PICKUP_ONE",
+        "PICKUP_SOME", "MOVE_TO_OTHER_INVENTORY", "DROP_ALL_SLOT", "DROP_ONE_SLOT", "HOTBAR_SWAP",
+        "SWAP_WITH_CURSOR", "CLONE_STACK", "COLLECT_TO_CURSOR", "UNKNOWN",
+        "PICKUP_FROM_BUNDLE", "PICKUP_ALL_INTO_BUNDLE", "PICKUP_SOME_INTO_BUNDLE",
+        "PLACE_FROM_BUNDLE", "PLACE_ALL_INTO_BUNDLE", "PLACE_SOME_INTO_BUNDLE"})
+    void restockOnlyRejectsExtractionAndUnvalidatedActions(InventoryAction action) {
+        when(plugin.canRestockShop(player, shop)).thenReturn(true);
+        openStockSession();
+        InventoryClickEvent event = stockClick(0, action, item(Material.DIAMOND));
+        listener.onInventoryClick(event);
+        verify(event).setCancelled(true);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = ClickType.class, names = {"NUMBER_KEY", "SWAP_OFFHAND", "DOUBLE_CLICK",
+        "DROP", "CONTROL_DROP", "MIDDLE", "CREATIVE", "SHIFT_LEFT", "SHIFT_RIGHT", "UNKNOWN"})
+    void nonButtonClicksDoNotActivateShopMenu(ClickType clickType) {
+        Inventory menu = mock(Inventory.class);
+        InventoryView view = mock(InventoryView.class);
+        InventoryClickEvent event = mock(InventoryClickEvent.class);
+        ShopMenuHolder holder = new ShopMenuHolder(SIGN, ShopMenuType.MAIN);
+        when(event.getWhoClicked()).thenReturn(player);
+        when(event.getView()).thenReturn(view);
+        when(view.getTopInventory()).thenReturn(menu);
+        when(menu.getHolder()).thenReturn(holder);
+        when(event.getClickedInventory()).thenReturn(menu);
+        when(event.getSlot()).thenReturn(ShopMenuService.BUY_SLOT);
+        when(event.getClick()).thenReturn(clickType);
+        listener.onInventoryClick(event);
+        verify(event).setCancelled(true);
+        verify(menus, never()).buy(player, shop);
+    }
+
+    @Test
+    void directPhysicalStockDragWithoutSessionFailsClosed() {
+        ItemStack cursor = item(Material.DIAMOND);
+        InventoryDragEvent drag = stockDrag(Set.of(0, 30), cursor);
+        listener.onInventoryDrag(drag);
+        verify(drag).setCancelled(true);
+        verify(player).closeInventory();
+    }
+
+    @Test
+    void restockOnlyRejectsDoubleClickCollectionFromPlayerInventory() {
+        when(plugin.canRestockShop(player, shop)).thenReturn(true);
+        openStockSession();
+        InventoryClickEvent event = stockClick(30, InventoryAction.COLLECT_TO_CURSOR, item(Material.DIAMOND));
+        when(event.getClick()).thenReturn(ClickType.DOUBLE_CLICK);
+        listener.onInventoryClick(event);
+        verify(event).setCancelled(true);
+    }
+
+    @Test
+    void fullStockSessionRejectsMasterKeyOffhandSwap() {
+        when(plugin.canRestockShop(player, shop)).thenReturn(true);
+        when(plugin.canManageShop(player, shop)).thenReturn(true);
+        openStockSession();
+        ItemStack key = item(Material.WOODEN_AXE);
+        when(playerInventory.getItemInOffHand()).thenReturn(key);
+        when(masterKeys.isMasterKey(key)).thenReturn(true);
+        InventoryClickEvent event = stockClick(0, InventoryAction.HOTBAR_SWAP, item(Material.DIAMOND));
+        when(event.getClick()).thenReturn(ClickType.SWAP_OFFHAND);
+        listener.onInventoryClick(event);
+        verify(event).setCancelled(true);
+    }
+
     private void openStockSession() {
         Inventory menu = mock(Inventory.class);
         InventoryView view = mock(InventoryView.class);
@@ -242,6 +311,7 @@ class ShopListenerBehaviorTest {
         when(menu.getHolder()).thenReturn(holder);
         when(click.getClickedInventory()).thenReturn(menu);
         when(click.getSlot()).thenReturn(ShopMenuService.OWNER_STOCK_SLOT);
+        when(click.getClick()).thenReturn(ClickType.LEFT);
 
         listener.onInventoryClick(click);
         verify(menus).openStock(player, shop);

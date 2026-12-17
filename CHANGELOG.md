@@ -24,8 +24,12 @@
 - Block dispenser behaviors targeting protected containers, signs, or immediate chest-attachment and playlist positions.
 - Recheck connected chest halves during automated inventory transfers; preserve existing hopper and dropper permissions while blocking dispenser-initiated transfers to protected storage.
 
+- Revalidate ordinary locked inventories on every click and drag, including missing sessions and newly connected halves.
+- Block unchecked bundle and creative-clone actions in protected stock/mailbox views; prevent direct pickup-slot drops and non-button shop/mailbox menu activation.
+
 ### Testing
 
+- Expanded inventory-action regression coverage for keyboard-equivalent clicks, shift-clicks, double-clicks, hotbar/offhand swaps, drops, creative clones, bundle actions, drags, stale views, and permission changes.
 - Reviewed Paper 26.4 API compatibility; the patched source build and existing regression suite pass on build 71 alpha without required API replacements.
 
 ## 26.3-1.2.0
