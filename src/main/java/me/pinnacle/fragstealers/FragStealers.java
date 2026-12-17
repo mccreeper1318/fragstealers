@@ -60,6 +60,7 @@ public final class FragStealers extends JavaPlugin {
         JukeboxProtectionListener jukeboxProtection = new JukeboxProtectionListener(this);
         getServer().getPluginManager().registerEvents(jukeboxProtection, this);
         jukeboxProtection.warnOnEnable();
+        getServer().getPluginManager().registerEvents(new AutomationProtectionListener(this), this);
         getServer().getPluginManager().registerEvents(new ProtectionListener(this), this);
         getServer().getPluginManager().registerEvents(new ShopListener(this, shops, shopMenus), this);
         getServer().getPluginManager().registerEvents(new PhysicalMailboxInventoryListener(this, mailboxes), this);

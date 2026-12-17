@@ -11,6 +11,8 @@
 
 - Prevent new protected chest/jukebox playlist layouts through normal player placement and sign creation, and warn about existing conflicts.
 - Block manual jukebox interactions in protected layouts; automatic swap interception remains blocked pending a cancellable Paper event (issue #52).
+- Block dispenser behaviors targeting protected containers, signs, or immediate chest-attachment and playlist positions.
+- Recheck connected chest halves during automated inventory transfers; preserve existing hopper and dropper permissions while blocking dispenser-initiated transfers to protected storage.
 
 ### Testing
 
