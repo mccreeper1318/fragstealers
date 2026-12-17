@@ -7,6 +7,11 @@
 - Updated the development Paper API from `26.3.build.178-stable` to `26.4.build.71-alpha`.
 - Updated the plugin version and API declaration for Paper 26.4; Java 25 remains required.
 
+### Security
+
+- Prevent new protected chest/jukebox playlist layouts through normal player placement and sign creation, and warn about existing conflicts.
+- Block manual jukebox interactions in protected layouts; automatic swap interception remains blocked pending a cancellable Paper event (issue #52).
+
 ### Testing
 
 - Reviewed Paper 26.4 API compatibility; the patched source build and existing regression suite pass on build 71 alpha without required API replacements.
