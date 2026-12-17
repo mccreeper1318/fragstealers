@@ -30,7 +30,7 @@ public final class AtomicYaml {
                 Files.move(temporary.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
             return true;
-        } catch (IOException ex) {
+        } catch (IOException | RuntimeException ex) {
             plugin.getLogger().log(Level.SEVERE, "Could not safely save " + target.getName(), ex);
             if (temporary.exists() && !temporary.delete()) {
                 plugin.getLogger().warning("Could not remove temporary file " + temporary.getName());

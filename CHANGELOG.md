@@ -11,6 +11,12 @@
 - Updated the development Paper API from `26.3.build.178-stable` to `26.4.build.71-alpha`.
 - Updated the plugin version and API declaration for Paper 26.4; Java 25 remains required.
 
+### Fixed
+
+- Prevented partial or overflowing shop purchases and payment collections from changing balances or dropping items before a successful save.
+- Respected inventory and item stack limits during payment capacity checks, and refused purchases that would overflow the earnings counter.
+- Treat item serialization failures as failed atomic saves so existing transaction rollback paths can run.
+
 ### Security
 
 - Prevent new protected chest/jukebox playlist layouts through normal player placement and sign creation, and warn about existing conflicts.

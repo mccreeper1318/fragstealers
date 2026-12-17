@@ -74,6 +74,7 @@ class ShopPersistenceTransactionBehaviorTest {
         when(plugin.error(anyString())).thenReturn(Component.text("error"));
         when(plugin.success(anyString())).thenReturn(Component.text("success"));
         when(player.getInventory()).thenReturn(playerInventory);
+        when(playerInventory.getMaxStackSize()).thenReturn(64);
         when(resolver.inventory(anySet())).thenReturn(stock);
 
         manager = new ShopManager(plugin, resolver);
@@ -131,7 +132,8 @@ class ShopPersistenceTransactionBehaviorTest {
              MockedStatic<ItemUtil> itemUtil = mockStatic(ItemUtil.class, CALLS_REAL_METHODS)) {
             catalog.when(() -> ItemCatalog.isSafePaymentMaterial(Material.EMERALD)).thenReturn(true);
             itemUtil.when(() -> ItemUtil.fitAmount(playerInventory, Material.EMERALD, 7L)).thenReturn(7);
-            itemUtil.when(() -> ItemUtil.giveOrDrop(player, Material.EMERALD, 7L)).thenAnswer(invocation -> null);
+            itemUtil.when(() -> ItemUtil.split(Material.EMERALD, 7L)).thenReturn(java.util.List.of());
+            itemUtil.when(() -> ItemUtil.insertAll(playerInventory, java.util.List.of())).thenReturn(true);
 
             menus.collectPayments(player, shop);
         }
