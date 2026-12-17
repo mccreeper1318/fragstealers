@@ -2,6 +2,10 @@
 
 ## 26.4-1.2.1
 
+### Added
+
+- Added an Ice & Snow shop catalog group and classified all 28 new Minecraft 26.4 items, including calcite variants, Chiseled Soulshale, Ice Ball, Frostbite spawn egg and the Flurry music disc.
+
 ### Changed
 
 - Updated the development Paper API from `26.3.build.178-stable` to `26.4.build.71-alpha`.
