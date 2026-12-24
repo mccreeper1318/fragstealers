@@ -29,3 +29,7 @@ No required source-level API replacements were identified in the reviewed surfac
 The baseline CI reports separate GitHub Actions/Node deprecation notices. These are tooling maintenance, not Paper API incompatibilities.
 
 A passing compile and mocked regression suite does not establish live protection safety. Jukebox playlist interception (#52), dispenser automation (#53), new catalog entries (#54), item integrity (#55), regression expansion (#56), and live upgrade verification (#57) remain outstanding. Recheck against the final stable API before stable publication (#59).
+
+## Paper 26.4.1 beta follow-up (#63)
+
+The current target is `26.4.1-1.2.1` on Paper `26.4.1.build.88-beta`, Java 25. The original findings above describe the alpha baseline; see the [beta readiness audit](paper-26.4.1-beta-readiness.md) for the exact upstream comparison, release changes and current verification limits.

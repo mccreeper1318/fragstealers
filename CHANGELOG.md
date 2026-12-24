@@ -1,14 +1,14 @@
 # FragStealers Changelog
 
-## 26.4-1.2.1
+## 26.4.1-1.2.1 (Beta 1 preparation)
 
 ### Added
 - Added an Ice & Snow shop catalog group and categorized all 28 new Minecraft 26.4 item types.
 
 ### Changed
-- Updated the plugin to Paper 26.4 build 71 alpha and API version 26.4; Java 25 remains required.
+- Updated from Paper 26.4 build 71 alpha to Paper 26.4.1 build 88 beta, with API version 26.4.1; Java 25 remains required.
 - Retained existing storage formats, payment eligibility rules and earlier catalog groups.
-- Updated documentation and workflow tag examples for the 26.4 development release.
+- Updated documentation, version metadata and release preparation for the 26.4.1 beta.
 
 ### Fixed
 - Prevented partial purchases, unchecked delivery overflow and payment collection drops before persistence; improved transaction rollback.
@@ -23,11 +23,15 @@
 
 ### Testing
 - Expanded inventory, automation, catalog, payment, rollback and 26.3-format persistence regression tests.
-- Confirmed the full automated build and regression suite passed on build 71 alpha through CI #186.
+- The previous full automated build and regression suite passed on build 71 alpha through CI #187. Added beta automation regression coverage using actual inventory move events and mocked server holders, including crafters, droppers, dispensers, hoppers and minecarts.
 - Added a live-server upgrade checklist. Actual runtime and native item-codec verification remain outstanding.
 
+### Build and Release
+- Accept patch-version Minecraft release tags such as `26.4.1-1.2.1-beta.1`, retain historical formats and validate release type and source version through shared release tooling.
+- Build and validate a prerelease preview JAR and SHA-256 checksum in ordinary CI without publishing a release. Stable packaging for current targets requires matching stable compile/test API pins.
+
 ### Release status
-- Development only. Stable release requires the stable Paper 26.4 API and resolution of outstanding security and compatibility checks.
+- Beta preparation only; no release or live test has been performed. Stable release requires the stable Paper 26.4.1 API and resolution of outstanding security and compatibility checks.
 
 ## 26.3-1.2.0
 
