@@ -1,20 +1,20 @@
-# FragStealers 26.4-1.2.1
+# FragStealers 26.4.1-1.2.1
 
 FragStealers is a Paper plugin for protecting player storage, operating secure container shops, sending items through virtual mailboxes, sharing controlled access with trusted players, and giving administrators a logged recovery tool.
 
 ## Requirements
 
-- Paper 26.4 (development/prerelease testing only)
+- Paper 26.4.1 build 88 beta (prerelease testing only)
 - Java 25
 
-The current development build targets `paper-api:26.4.build.71-alpha`. Automated build and regression checks have passed; live Paper 26.4 verification is still outstanding. This is not a stable release or a claim of complete 26.4 compatibility. For the previous stable release, see [26.3-1.2.0](https://github.com/mccreeper1318/fragstealers/tree/26.3-1.2.0).
+The current development build targets `paper-api:26.4.1.build.88-beta`. The previous alpha build passed automated checks; see the beta CI results and [beta readiness notes](docs/paper-26.4.1-beta-readiness.md) for current verification. Live Paper 26.4.1 verification is still outstanding. This is not a stable release or a claim of complete 26.4.1 compatibility. For the previous stable release, see [26.3-1.2.0](https://github.com/mccreeper1318/fragstealers/tree/26.3-1.2.0).
 
-**Important:** Automatic jukebox playlist swaps in existing or externally created protected chest layouts cannot yet be reliably intercepted. Remove or relocate jukeboxes below protected chests before upgrading. Stable publication requires the stable Paper 26.4 API and resolution of outstanding protection and compatibility checks.
+**Important:** Automatic jukebox playlist swaps in existing or externally created protected chest layouts cannot yet be reliably intercepted. Remove or relocate jukeboxes below protected chests before upgrading. Stable publication requires the stable Paper 26.4.1 API and resolution of outstanding protection and compatibility checks.
 
 ## Installation
 
 1. Stop the server.
-2. Replace the previous FragStealers JAR with the appropriate 26.4 development or prerelease JAR, such as `FragStealers-26.4-1.2.1-beta.1.jar`, in the server's `plugins` folder. The filename is an example, not an announcement that this prerelease has been published.
+2. Replace the previous FragStealers JAR with the appropriate 26.4.1 development or prerelease JAR, such as `FragStealers-26.4.1-1.2.1-beta.1.jar`, in the server's `plugins` folder. The filename is an example, not an announcement that this prerelease has been published.
 3. Start the server.
 4. Review `plugins/FragStealers/config.yml`.
 
@@ -306,9 +306,9 @@ Atomic saves also handle runtime serialization failures so rollback can run with
 
 Audit entries older than 30 days are purged automatically.
 
-## Paper 26.4 compatibility
+## Paper 26.4.1 compatibility
 
-FragStealers `26.4-1.2.1` is under development for Paper 26.4. Highlights:
+FragStealers `26.4.1-1.2.1` is under development for Paper 26.4.1. Highlights:
 
 - Reviewed Paper API compatibility and retained strict removed-API compiler checks.
 - Added provisional jukebox layout protection and dispenser/automation safeguards.
@@ -321,12 +321,12 @@ Automated checks passed through [CI #186](https://github.com/mccreeper1318/frags
 
 ## Build, test, and release verification
 
-FragStealers `26.4-1.2.1` currently builds with Java 25 against `paper-api:26.4.build.71-alpha`. Paper dependency updates remain manually pinned. Run `./gradlew clean build` to compile the patched sources and run the regression suite.
+FragStealers `26.4.1-1.2.1` currently builds with Java 25 against `paper-api:26.4.1.build.88-beta`. Paper dependency updates remain manually pinned. Run `./gradlew clean build` to compile the patched sources and run the regression suite.
 
-GitHub Actions validates pull requests and pushes to `main`, `dev`, `agent/**`, and `dev/**`, with manual build dispatch also supported. The `26.4-beta-dev` branch is validated through its open pull request.
+GitHub Actions validates pull requests and pushes to `main`, `dev`, `agent/**`, and `dev/**`, with manual build dispatch also supported. Normal pull requests and branch CI also produce a beta-package preview artifact without creating or publishing a release.
 
-The automatic development prerelease upload flow is restricted to `agent/**` pushes containing an authorized commit marker for an existing GitHub prerelease. Published GitHub releases or manual dispatch can also trigger the release-package workflow. The workflows accept tags such as `26.4-1.2.1-beta.1` and `26.4-1.2.1-rc.1`, retaining older supported tag formats.
+The automatic development prerelease upload flow is restricted to `agent/**` pushes containing an authorized commit marker for an existing GitHub prerelease. Published GitHub releases or manual dispatch can also trigger the release-package workflow. Both workflows accept two- and three-component Minecraft version prefixes with tags such as `26.4.1-1.2.1-beta.1` and `26.4.1-1.2.1-rc.1`, retaining older supported tag formats.
 
-Packaging checks the JAR filename, required `plugin.yml` and `config.yml`, and embedded plugin version, then produces a SHA-256 checksum. The ordinary development artifact is `FragStealers-26.4-1.2.1.jar`; tagged prerelease artifacts include the prerelease suffix. An unsuffixed development filename is not evidence of stable release status.
+Packaging checks the JAR filename, required `plugin.yml` and `config.yml`, embedded plugin version and current API metadata, then produces a SHA-256 checksum. See the [beta publication instructions](docs/paper-26.4.1-beta-readiness.md). The ordinary development artifact is `FragStealers-26.4.1-1.2.1.jar`; tagged prerelease artifacts include the prerelease suffix. An unsuffixed development filename is not evidence of stable release status.
 
-**Stable release requirement:** Do not publish stable `26.4-1.2.1` until the stable Paper 26.4 API is available and pinned, all required security blockers are resolved, and final validation is complete. The release gate is tracked in [issue #59](https://github.com/mccreeper1318/fragstealers/issues/59).
+**Stable release requirement:** Do not publish stable `26.4.1-1.2.1` until the stable Paper 26.4.1 API is available and pinned, all required security blockers are resolved, and final validation is complete. The release gate is tracked in [issue #59](https://github.com/mccreeper1318/fragstealers/issues/59).

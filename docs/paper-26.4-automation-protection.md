@@ -31,3 +31,7 @@ No blocks, inventory stacks, persistence records, or hopper settings are mutated
 - Issue #52's automatic jukebox swap blocker remains separate. These guards reduce dispenser-created conflicting layouts, but do not intercept an already-existing playlist swap.
 
 No live server was used for this implementation; keep #53 open pending its remaining verification and track any confirmed event gaps as release blockers under #59.
+
+## Paper 26.4.1 beta follow-up (#63)
+
+[Paper commit 4756ad9](https://github.com/PaperMC/Paper/commit/4756ad9e6f) switches dropper/dispenser insertion and crafter transfers to the shared hopper inventory helper. It still calls `InventoryMoveItemEvent` before insertion and observes cancellation. The helper preserves compound chest wrappers and falls back to a generic inventory if no owner exists. The existing resolver recognizes chest, double chest and barrel holders; the real-event regression matrix exercises these holders and stale connected copper halves with mocked server objects. Ordinary lock hopper policy is unchanged. Live event delivery, holder identity and actual item restoration remain to be verified on build 88; include permitted and denied crafter/dropper/hopper/minecart insertion, disposable inventory counts, and unprotected controls.
