@@ -63,6 +63,8 @@ Line 2: PlayerName
 
 The container can already contain items. Ownership is stored under the target player's UUID as though that player created the lock, and the delegated action is recorded in `audit-log.yml`.
 
+If you enter another player's name on line 2 of an ordinary `[fs]` sign without a usable Master Key and its permission, the lock is still created for you. The sign shows your name, and chat confirms that the requested owner was ignored and explains the delegation requirement. Blank line 2 or your own name retains the normal success message. Mailbox delegation rules are unchanged.
+
 ### Hopper settings
 
 The following settings apply only to ordinary `[fs]` locks:

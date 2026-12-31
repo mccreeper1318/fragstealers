@@ -1,0 +1,18 @@
+--- fsbase/FragStealers/src/main/java/me/pinnacle/fragstealers/ProtectionListener.java
++++ fswork/FragStealers/src/main/java/me/pinnacle/fragstealers/ProtectionListener.java
+@@ -429,5 +429,4 @@
+         String requestedOwner = plain(event.line(1)).trim();
++        boolean requestsOtherOwner = !requestedOwner.isEmpty() && !requestedOwner.equalsIgnoreCase(player.getName());
+ 
+-        if (plugin.masterKeys().canUseInEitherHand(player)
+-            && !requestedOwner.isEmpty()
+-            && !requestedOwner.equalsIgnoreCase(player.getName())) {
++        if (requestsOtherOwner && plugin.masterKeys().canUseInEitherHand(player)) {
+@@ -469,4 +468,7 @@
+             player.sendMessage(plugin.success("Container protected for " + ownerName + "."));
++        } else if (requestsOtherOwner) {
++            player.sendMessage(plugin.success("Container protected for you (" + ownerName + "). Line 2 was ignored. "
++                + "To assign a lock to someone else, you need permission and a Master Key in either hand."));
+         } else {
+             player.sendMessage(plugin.success("Container protected."));
+         }

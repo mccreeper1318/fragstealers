@@ -1,5 +1,13 @@
 # FragStealers Changelog
 
+## 26.4.1-1.2.1 (unreleased changes after Beta 1)
+
+### Fixed
+- Ordinary `[fs]` locks now confirm self-ownership and explain the Master Key requirement when a requested owner on line 2 is ignored. Normal self-locks, authorized delegation and mailbox rules are unchanged (#65).
+
+### Testing
+- Added chest and barrel sign-registration regressions with saved owner checks, main-hand/offhand Master Key permissions, known/unknown player validation and unchanged mailbox rejection behavior.
+
 ## 26.4.1-1.2.1 (Beta 1 preparation)
 
 ### Added
