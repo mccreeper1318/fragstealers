@@ -187,6 +187,7 @@ class LockOwnerSignNoticeTest {
         Fixture(Storage storage, String requested, KeyHand hand, boolean usePermission, Path folder) {
             when(plugin.getDataFolder()).thenReturn(folder.toFile());
             when(plugin.getName()).thenReturn("FragStealers");
+            when(plugin.namespace()).thenReturn("fragstealers");
             when(plugin.getLogger()).thenReturn(Logger.getLogger("LockOwnerSignNoticeTest"));
             when(plugin.getServer()).thenReturn(server);
             when(plugin.resolver()).thenReturn(resolver);
